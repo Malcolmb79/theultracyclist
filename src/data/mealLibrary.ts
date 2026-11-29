@@ -1,5 +1,6 @@
 import { PLANS, type CategoryId, type Ingredient, type Meal } from "./mealPlan.js";
 import { LIZETTE_DAILY, LIZETTE_MEALS, LIZETTE_TARGETS } from "./mealPlanLizette.js";
+import { OWN_MEALS } from "./mealPlanOwn.js";
 
 // Every meal from every plan - Malcolm's original and newer plans and
 // Lizette's - in one library, each portioned for whoever's eating it: its
@@ -35,6 +36,7 @@ export const LIBRARY: Record<CategoryId, LibraryMeal[]> = Object.fromEntries(
       ...from("original", cat, "Malcolm's original plan"),
       ...from("new-2400", cat, "Malcolm's new plan"),
       ...(LIZETTE_MEALS[cat] ?? []).map((m) => ({ ...m, source: "Lizette's plan" })),
+      ...(OWN_MEALS[cat] ?? []).map((m) => ({ ...m, source: "Your own meals" })),
     ],
   ]),
 ) as Record<CategoryId, LibraryMeal[]>;

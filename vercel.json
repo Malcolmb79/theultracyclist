@@ -85,6 +85,10 @@
     {
       "path": "/api/cron-refresh",
       "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron-refresh?garmin=1",
+      "schedule": "30 7 * * *"
     }
   ],
   "git": {

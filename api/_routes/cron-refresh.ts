@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { kickGarminSync } from "../_lib/garminDispatch.js";
 import { timingSafeEqual } from "node:crypto";
 import { refreshStravaHistoryCache } from "./strava-activities.js";
 
@@ -41,6 +42,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return { name, ok: false, ms: Date.now() - startedAt };
     }
   };
+
+  // The early-morning run (vercel.json) is for the night's Garmin readings:
+  // sleep, HRV and Body Battery, synced soon after waking.
+  if (req.query.garmin) {
+    const garmin = await kickGarminSync();
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ ok: garmin !== "failed", garmin });
+    return;
+  }
 
   const results = await Promise.all([
     timed("ride history", () => refreshStravaHistoryCache()),

@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSession, renewedSessionCookie } from "../_lib/session.js";
+import { kickGarminSync } from "../_lib/garminDispatch.js";
 
 /**
  * Reports auth state, and keeps an in-use session alive while doing it.
@@ -27,6 +28,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (refreshed) res.setHeader("Set-Cookie", refreshed);
   }
 
+  // The dashboard's open: start a Garmin sync if the last was a while ago, so
+  // its readings are fresh (api/_lib/garminDispatch.ts). Throttled there.
+  const garminSync = email ? await kickGarminSync().catch(() => "failed" as const) : undefined;
+
   // Never cached: a stored "authenticated: true" would outlive the session it
   // describes, and this is the answer the whole dashboard gates on.
   res.setHeader("Cache-Control", "no-store");
@@ -34,6 +39,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // needs a passkey from one that isn't signed in at all - those want very
   // different screens.
   res.status(200).json(
-    session ? { authenticated: true, email: session.email, amr: session.amr, ...(agent ? { readOnly: true } : {}) } : { authenticated: false },
+    session ? { authenticated: true, email: session.email, amr: session.amr, garminSync, ...(agent ? { readOnly: true } : {}) } : { authenticated: false },
   );
 }

@@ -5,14 +5,18 @@ import { getJSON, setJSON } from "./kvStore.js";
  * Actions now, rather than waiting for its schedule - which GitHub runs late
  * and drops, so it can go eight hours between runs and miss the night's sleep.
  *
- * Called when the signed-in dashboard is opened (api/_routes/auth-session.ts)
- * and by the early-morning cron, at most once every MIN_GAP_MS between them,
+ * Called when the signed-in dashboard is opened (api/_routes/auth-session.ts),
+ * by the early-morning Vercel cron, and every 15 minutes by an outside timer
+ * (cron-job.org calling /api/cron-refresh?garmin=1 with the CRON_SECRET) -
+ * Vercel's free plan runs its own crons only once a day. At most once every
+ * MIN_GAP_MS between them all,
  * so the readings are fresh whenever they're looked at. Needs
  * GITHUB_DISPATCH_TOKEN in Vercel: a fine-grained GitHub token for this
  * repository only, with Actions read and write. Without it, does nothing.
  */
 const KEY = "garmin:dispatched-at";
-const MIN_GAP_MS = 20 * 60 * 1000;
+/** Short enough for a 15-minute outside timer (cron-job.org) to start a run on every tick. */
+const MIN_GAP_MS = 10 * 60 * 1000;
 const WORKFLOW = "garmin-sync.yml";
 
 export type KickResult = "started" | "recent" | "not-configured" | "failed";

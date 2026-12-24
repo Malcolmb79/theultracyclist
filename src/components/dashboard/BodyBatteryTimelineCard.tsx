@@ -110,18 +110,29 @@ export default function BodyBatteryTimelineCard({ availableHeight }: { available
   const [hoverActivity, setHoverActivity] = useState<Activity | null>(null);
   const [wrapRef, width] = useMeasuredWidth(480);
 
+  // Reloads every few minutes and whenever the tab comes back into view, so a
+  // dashboard left open since the morning picks up later Garmin syncs.
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/garmin-timeline")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((body: { days?: TimelineDay[] }) => {
-        if (!cancelled) setState({ status: "ready", days: body.days ?? [] });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: "error" });
-      });
+    const load = () =>
+      fetch("/api/garmin-timeline", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((body: { days?: TimelineDay[] }) => {
+          if (!cancelled) setState({ status: "ready", days: body.days ?? [] });
+        })
+        .catch(() => {
+          if (!cancelled) setState((prev) => (prev.status === "ready" ? prev : { status: "error" }));
+        });
+    load();
+    const interval = setInterval(load, 5 * 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 

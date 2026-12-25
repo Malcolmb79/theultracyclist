@@ -6,12 +6,14 @@ import TabNav from "../components/shared/TabNav";
 import ProfileMenu from "../components/shared/ProfileMenu";
 import styles from "./AthletePage.module.css";
 
-type Loaded = { html: string | null; uploadedAt?: string };
+type Loaded = { uploadedAt: string | null };
 
 /**
- * The athlete dashboard file (see api/_routes/athlete-dashboard.ts), shown in
- * a sandboxed frame: its scripts run, but in their own opaque origin, so the
- * file can't read this site's cookies or call its API.
+ * The athlete dashboard file (see api/_routes/athlete-dashboard.ts), framed
+ * from its own address. That response carries a sandboxing security policy, so
+ * its scripts run in an opaque origin and can't read this site's cookies or
+ * call its API. (An srcdoc frame would inherit this page's policy instead,
+ * which blocks the file's inline scripts and leaves it blank.)
  */
 export default function AthletePage() {
   useDashboardTheme();
@@ -45,7 +47,7 @@ export default function AthletePage() {
       const r = await fetch("/api/athlete-dashboard", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ html }) });
       const body = (await r.json().catch(() => ({}))) as { error?: string; uploadedAt?: string };
       if (!r.ok) throw new Error(body.error ?? `Couldn't upload (${r.status})`);
-      setFile({ html, uploadedAt: body.uploadedAt });
+      setFile({ uploadedAt: body.uploadedAt ?? new Date().toISOString() });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't upload the file.");
     } finally {
@@ -57,7 +59,7 @@ export default function AthletePage() {
   const remove = async () => {
     if (!window.confirm("Remove the dashboard file from the site?")) return;
     const r = await fetch("/api/athlete-dashboard", { method: "DELETE" });
-    if (r.ok) setFile({ html: null });
+    if (r.ok) setFile({ uploadedAt: null });
     else setError(`Couldn't remove it (${r.status})`);
   };
 
@@ -86,9 +88,9 @@ export default function AthletePage() {
         <div className={styles.actions}>
           <input ref={input} className={styles.hiddenInput} type="file" accept=".html,text/html" onChange={(e) => void upload(e.target.files?.[0])} />
           <button type="button" className={styles.button} disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? "Uploading…" : file?.html ? "Replace file" : "Upload dashboard file"}
+            {busy ? "Uploading…" : file?.uploadedAt ? "Replace file" : "Upload dashboard file"}
           </button>
-          {file?.html && (
+          {file?.uploadedAt && (
             <button type="button" className={styles.button} onClick={() => void remove()}>
               Remove
             </button>
@@ -98,8 +100,8 @@ export default function AthletePage() {
 
       {!file ? (
         !error && <p className={styles.message}>Loading your dashboard…</p>
-      ) : file.html ? (
-        <iframe className={styles.frame} title="Athlete dashboard" sandbox="allow-scripts" srcDoc={file.html} />
+      ) : file.uploadedAt ? (
+        <iframe key={file.uploadedAt} className={styles.frame} title="Athlete dashboard" src={`/api/athlete-dashboard?view=1&v=${encodeURIComponent(file.uploadedAt)}`} />
       ) : (
         <p className={styles.message}>No dashboard yet. Upload the HTML file to show it here.</p>
       )}

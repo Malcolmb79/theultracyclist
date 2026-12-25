@@ -8,8 +8,8 @@ import { getJSON, setJSON, deleteKeys } from "../_lib/kvStore.js";
  *
  * It's full of health data, and this repository is public, so the file lives
  * only in KV and is served to a passkey session - never committed, never in
- * the client bundle. GET returns it as JSON for /dashboard/athlete to render in
- * a sandboxed frame; POST replaces it; DELETE removes it.
+ * the client bundle. GET says when it was uploaded, GET ?view=1 is the file
+ * for /dashboard/athlete's frame, POST replaces it and DELETE removes it.
  */
 
 const KV_KEY = "athlete-dashboard:file";
@@ -24,7 +24,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (req.method === "GET") {
     const stored = await getJSON<Stored>(KV_KEY);
-    res.status(200).json(stored ?? { html: null });
+    // ?view=1 is the file itself, for the page's frame. It's served under its
+    // own Content-Security-Policy (vercel.json): sandboxed, so it runs in an
+    // opaque origin with no access to this site's cookies or API, and allowed
+    // the inline scripts and styles the site's own policy blocks.
+    if (req.query.view) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.status(stored ? 200 : 404).send(stored ? stored.html : "<!doctype html><p>No dashboard uploaded yet.</p>");
+      return;
+    }
+    res.status(200).json(stored ? { uploadedAt: stored.uploadedAt, bytes: stored.bytes } : { uploadedAt: null });
     return;
   }
 

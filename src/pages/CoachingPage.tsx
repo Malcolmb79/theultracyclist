@@ -270,6 +270,7 @@ function CoachingView() {
             { label: "Trends", href: "/dashboard/trends" },
             { label: "Coaching", href: "/dashboard/coaching", active: true },
             { label: "Meals", href: "/dashboard/meals" },
+            { label: "Athlete", href: "/dashboard/athlete" },
             { label: "Race", href: "/dashboard/race" },
           ]}
           trailing={

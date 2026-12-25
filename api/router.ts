@@ -19,6 +19,7 @@ const ROUTES: Record<string, () => Promise<RouteModule>> = {
   "auth-callback": () => import("./_routes/auth-callback.js"),
   "auth-login": () => import("./_routes/auth-login.js"),
   "auth-logout": () => import("./_routes/auth-logout.js"),
+  "athlete-dashboard": () => import("./_routes/athlete-dashboard.js"),
   "auth-session": () => import("./_routes/auth-session.js"),
   "agent-keys": () => import("./_routes/agent-keys.js"),
   "agent-login": () => import("./_routes/agent-login.js"),

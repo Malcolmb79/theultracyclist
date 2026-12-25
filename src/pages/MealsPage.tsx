@@ -145,6 +145,7 @@ export default function MealsPage() {
             { label: "Trends", href: "/dashboard/trends" },
             { label: "Coaching", href: "/dashboard/coaching" },
             { label: "Meals", href: "/dashboard/meals", active: true },
+            { label: "Athlete", href: "/dashboard/athlete" },
             { label: "Race", href: "/dashboard/race" },
           ]}
           trailing={<ProfileMenu />}

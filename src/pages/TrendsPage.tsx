@@ -208,6 +208,7 @@ function TrendsEditor() {
             { label: "Trends", href: "/dashboard/trends", active: true },
             { label: "Coaching", href: "/dashboard/coaching" },
             { label: "Meals", href: "/dashboard/meals" },
+            { label: "Athlete", href: "/dashboard/athlete" },
             { label: "Race", href: "/dashboard/race" },
           ]}
           trailing={

@@ -1,0 +1,73 @@
+.page {
+  min-height: 100vh;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--color-bg);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.error {
+  color: var(--color-accent);
+}
+
+.message {
+  text-align: center;
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.button {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+/* The dashboard keeps its own look; the frame just gives it the screen. */
+.frame {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 140px);
+  min-height: 600px;
+  border: 0;
+  border-radius: 16px;
+  background: #000;
+}

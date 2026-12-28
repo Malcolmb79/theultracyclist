@@ -193,7 +193,12 @@ export default function TrendsWidget({
   // scales were used, straight from Apple Health. FTP is a tested figure with
   // no series, and the sleep goal counts nights rather than tracking toward a
   // date — both fall back to the bar.
-  const goalSeries = isGoalProgress && isWeightMetricId(widget.metric) ? weightSeries : [];
+  // From the goal's start date when it has one, so the chart, the pace line
+  // and "since you started" all begin where the goal did.
+  const goalSeries =
+    isGoalProgress && isWeightMetricId(widget.metric)
+      ? weightSeries.filter((p) => !datedGoal?.startDate || p.date >= datedGoal.startDate)
+      : [];
   const needsCalendarRoom = isCalendar || isHealthCalendar;
   // Performance chart's multi-line plot + legend needs similarly generous
   // room to either calendar, so it reuses the same wider min/default sizing

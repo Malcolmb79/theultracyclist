@@ -6,6 +6,12 @@ export type Goals = {
   weightKg?: number;
   /** When the weight target is meant to be reached — ISO date. */
   weightTargetDate?: string;
+  /**
+   * When the weight goal started — ISO date. Progress and the pace line are
+   * measured from the first reading on or after it; without it, from the
+   * first reading there is.
+   */
+  weightStartDate?: string;
   sleepHours?: number;
   /** Functional threshold power aimed for, in watts. */
   ftpTargetWatts?: number;

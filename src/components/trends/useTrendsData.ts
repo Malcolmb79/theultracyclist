@@ -645,7 +645,14 @@ export function useTrendsData(): TrendsDataState {
             current: inDisplayUnits(lastRecorded(weightByDate)),
             target: inDisplayUnits(goals.weightKg ?? null),
             targetDate: goals.weightTargetDate,
-            start: inDisplayUnits(firstRecorded(weightByDate)),
+            // From the goal's start date when one is set: the first reading
+            // on or after it (a weigh-in rarely lands on the day itself).
+            start: inDisplayUnits(
+              goals.weightStartDate
+                ? firstRecorded(new Map([...weightByDate].filter(([date]) => date >= goals.weightStartDate!)))
+                : firstRecorded(weightByDate),
+            ),
+            startDate: goals.weightStartDate,
             direction: "down",
           },
           ftp: {

@@ -179,6 +179,7 @@ export async function summariseWidget(requestedMetric: string, view: string): Pr
           ? `A chart of every weight reading against a straight line to the target, plus an insight table. ` +
             `Now ${Math.round(shown(currentKg).value * 10) / 10}${shown(currentKg).unit}, ` +
             `target ${Math.round(shown(targetKg).value * 10) / 10}${shown(targetKg).unit}` +
+            `${goals.weightStartDate ? `, started ${goals.weightStartDate}` : ""}` +
             `${goals.weightTargetDate ? ` by ${goals.weightTargetDate}` : ""}, from ${dates.length} readings.`
           : "No weight goal - needs a weight reading and a target.",
     };

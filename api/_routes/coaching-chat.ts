@@ -68,6 +68,7 @@ export type ChatContext = GarminReadings & {
 export type GoalTargets = {
   weightKg?: number;
   weightTargetDate?: string;
+  weightStartDate?: string;
   sleepHours?: number;
   ftpTargetWatts?: number;
   ftpTargetDate?: string;
@@ -674,7 +675,10 @@ function buildSystemPrompt(
 
   const g = context.goals ?? {};
   const goalLines: string[] = [];
-  if (g.weightKg != null) goalLines.push(`Weight target: ${g.weightKg}kg${g.weightTargetDate ? ` by ${g.weightTargetDate}` : ""}`);
+  if (g.weightKg != null)
+    goalLines.push(
+      `Weight target: ${g.weightKg}kg${g.weightStartDate ? `, goal started ${g.weightStartDate}` : ""}${g.weightTargetDate ? ` by ${g.weightTargetDate}` : ""}`,
+    );
   if (g.ftpTargetWatts != null) goalLines.push(`FTP target: ${g.ftpTargetWatts}W${g.ftpTargetDate ? ` by ${g.ftpTargetDate}` : ""}`);
   if (g.sleepHours != null) goalLines.push(`Sleep target: ${g.sleepHours}h a night`);
   if (g.proteinG != null || g.fatG != null || g.carbsG != null) {

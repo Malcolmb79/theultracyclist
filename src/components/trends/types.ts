@@ -74,6 +74,12 @@ export type Goals = {
   weightKg?: number;
   /** When the weight target is meant to be reached — ISO date. */
   weightTargetDate?: string;
+  /**
+   * When the weight goal started — ISO date. Progress and the pace line are
+   * measured from the first reading on or after it; without it, from the
+   * first reading there is.
+   */
+  weightStartDate?: string;
   sleepHours?: number;
   /** Functional threshold power aimed for, in watts. */
   ftpTargetWatts?: number;
@@ -121,6 +127,8 @@ export type DatedGoal = {
   targetDate?: string;
   /** Value when the goal was first tracked, so progress has something to measure from. */
   start: number | null;
+  /** When the goal started, if one was set - the series is read from this date on. */
+  startDate?: string;
   /** Which way counts as progress. */
   direction: "down" | "up";
   /**

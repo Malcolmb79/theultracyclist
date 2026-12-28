@@ -182,7 +182,8 @@ async function goalImage(
 
     // Every reading, in the athlete's units, so the chart and the insights are
     // computed on the same numbers that get printed.
-    const series = weightDates.map((date) => {
+    // From the goal's start date when one is set, as on the Trends page.
+    const series = weightDates.filter((date) => !goals.weightStartDate || date >= goals.weightStartDate).map((date) => {
       const r = readingOn(date)!;
       return { date, value: Math.round(display(toKg(r.value, r.unit)).value * 100) / 100 };
     });

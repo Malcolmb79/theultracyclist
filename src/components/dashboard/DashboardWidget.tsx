@@ -22,6 +22,7 @@ import GarminLiveTrackCard from "./GarminLiveTrackCard";
 import LiveTrackerCard from "./LiveTrackerCard";
 import AllActivityCard from "./AllActivityCard";
 import SevenDayPlanCard from "./SevenDayPlanCard";
+import KeyDatesCard from "./KeyDatesCard";
 import PlannedVsActualCard from "./PlannedVsActualCard";
 import BodyBatteryTimelineCard from "./BodyBatteryTimelineCard";
 import type { PerformancePoint } from "../../utils/performanceSeries";
@@ -45,6 +46,7 @@ import {
   LIVE_TRACKER_ID,
   ALL_ACTIVITY_ID,
   SEVEN_DAY_PLAN_ID,
+  KEY_DATES_ID,
   PLANNED_VS_ACTUAL_ID,
   DEFAULT_WIDGET_WIDTH,
   DEFAULT_WIDGET_HEIGHT,
@@ -322,13 +324,14 @@ export default function DashboardWidget({
   const isLiveTracker = widget.metric === LIVE_TRACKER_ID;
   const isAllActivity = widget.metric === ALL_ACTIVITY_ID;
   const isSevenDayPlan = widget.metric === SEVEN_DAY_PLAN_ID;
+  const isKeyDates = widget.metric === KEY_DATES_ID;
   const isPlannedVsActual = widget.metric === PLANNED_VS_ACTUAL_ID;
   const isBatteryTimeline = widget.metric === GARMIN_BATTERY_TIMELINE_ID;
   const garminDetailKind = GARMIN_DETAIL_KIND_BY_METRIC[widget.metric];
   const [openGarminDetail, setOpenGarminDetail] = useState<GarminDetailKind | null>(null);
   const clickDetail = garminDetailKind ? () => setOpenGarminDetail(garminDetailKind) : undefined;
   const fullMetric =
-    isCombo || isRings || isHealthCalendar || isBodyBattery || isCaloriesBalance || isMacroSplit || isPerformanceChart || isWeather || isGarminLiveTrack || isLiveTracker || isAllActivity || isBatteryTimeline || isSevenDayPlan || isPlannedVsActual
+    isCombo || isRings || isHealthCalendar || isBodyBattery || isCaloriesBalance || isMacroSplit || isPerformanceChart || isWeather || isGarminLiveTrack || isLiveTracker || isAllActivity || isBatteryTimeline || isSevenDayPlan || isKeyDates || isPlannedVsActual
       ? undefined
       : metricById.get(widget.metric);
   const isMobile = useIsMobile();
@@ -510,7 +513,7 @@ export default function DashboardWidget({
     ? MIN_BATTERY_TIMELINE_HEIGHT
     : isPlannedVsActual
     ? MIN_PVA_HEIGHT
-    : isSevenDayPlan
+    : (isSevenDayPlan || isKeyDates)
     ? MIN_SEVEN_DAY_HEIGHT
     : isAllActivity
     ? MIN_ALL_ACTIVITY_HEIGHT
@@ -543,7 +546,7 @@ export default function DashboardWidget({
     ? MIN_BATTERY_TIMELINE_WIDTH
     : isPlannedVsActual
     ? MIN_PVA_WIDTH
-    : isSevenDayPlan
+    : (isSevenDayPlan || isKeyDates)
     ? MIN_SEVEN_DAY_WIDTH
     : isAllActivity
     ? MIN_ALL_ACTIVITY_WIDTH
@@ -576,7 +579,7 @@ export default function DashboardWidget({
     ? DEFAULT_BATTERY_TIMELINE_WIDTH
     : isPlannedVsActual
     ? DEFAULT_PVA_WIDTH
-    : isSevenDayPlan
+    : (isSevenDayPlan || isKeyDates)
     ? DEFAULT_SEVEN_DAY_WIDTH
     : isAllActivity
     ? DEFAULT_ALL_ACTIVITY_WIDTH
@@ -601,7 +604,7 @@ export default function DashboardWidget({
     ? DEFAULT_BATTERY_TIMELINE_HEIGHT
     : isPlannedVsActual
     ? DEFAULT_PVA_HEIGHT
-    : isSevenDayPlan
+    : (isSevenDayPlan || isKeyDates)
     ? DEFAULT_SEVEN_DAY_HEIGHT
     : isAllActivity
     ? DEFAULT_ALL_ACTIVITY_HEIGHT
@@ -833,6 +836,7 @@ export default function DashboardWidget({
               !isLiveTracker &&
               !isAllActivity &&
               !isSevenDayPlan &&
+              !isKeyDates &&
               !isPlannedVsActual &&
               !isBatteryTimeline && (
               <select
@@ -941,6 +945,8 @@ export default function DashboardWidget({
             <AllActivityCard range={resolvedRange} />
           ) : isSevenDayPlan ? (
             <SevenDayPlanCard />
+          ) : isKeyDates ? (
+            <KeyDatesCard />
           ) : isPlannedVsActual ? (
             <PlannedVsActualCard range={resolvedRange} />
           ) : !metric || metric.series.length === 0 ? (

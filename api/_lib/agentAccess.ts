@@ -51,7 +51,6 @@ export const AGENT_READ_ROUTES = new Set([
   "race-fitness",
   "max-hr",
   "meal-plan",
-  "athlete-dashboard",
 ]);
 
 /**

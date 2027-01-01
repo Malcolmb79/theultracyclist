@@ -1,73 +1,292 @@
+/* The Ireland relief behind everything, darkened so the glass cards read. */
 .page {
   min-height: 100vh;
   padding: var(--space-4) var(--space-4) var(--space-5);
+  color: #f4f6f8;
+  background:
+    linear-gradient(180deg, rgba(8, 11, 16, 0.55), rgba(8, 11, 16, 0.85)),
+    url("/images/ireland-relief.jpg") center / cover fixed,
+    #0b0f14;
 }
 
 .topBar {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--color-bg);
   margin: 0 calc(var(--space-4) * -1);
   padding: 0 var(--space-4);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  backdrop-filter: blur(8px);
 }
 
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
+.hero {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: var(--space-3);
 }
 
-.muted {
-  color: var(--color-text-muted);
+.date {
+  margin: 0;
   font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.headline {
+  margin: var(--space-1) 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.accent.green { color: #7be07f; }
+.accent.amber { color: #ffc15e; }
+.accent.red { color: #ff7a7a; }
+.accent.none { color: #8fb0ff; }
+
+.sub {
+  margin: 0 0 var(--space-4);
+  opacity: 0.85;
+  white-space: pre-wrap;
+}
+
+.message,
+.error {
+  margin: var(--space-4) 0;
+  opacity: 0.8;
 }
 
 .error {
-  color: var(--color-accent);
+  color: #ff7a7a;
 }
 
-.message {
-  text-align: center;
-  margin-top: var(--space-5);
-  color: var(--color-text-muted);
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
 
-.actions {
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
   display: flex;
+  flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(30, 36, 46, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-.button {
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text);
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardHead h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pill {
+  font-size: 0.72rem;
+  padding: 2px 10px;
   border-radius: 999px;
-  padding: 0.45rem 1rem;
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.readiness {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-.hiddenInput {
-  display: none;
+/* A conic ring filled to the score, coloured by the traffic light. */
+.ring {
+  --c: #8fb0ff;
+  flex: none;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(closest-side, rgba(24, 29, 38, 0.95) 80%, transparent 81%),
+    conic-gradient(var(--c) calc(var(--p) * 1%), rgba(255, 255, 255, 0.12) 0);
 }
 
-/* The dashboard keeps its own look; the frame just gives it the screen. */
-.frame {
+.ring.green { --c: #7be07f; }
+.ring.amber { --c: #ffc15e; }
+.ring.red { --c: #ff7a7a; }
+
+.ringValue {
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.ringLabel {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.facts {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.facts dt {
+  font-size: 0.82rem;
+}
+
+.facts dt small {
   display: block;
+  font-size: 0.68rem;
+  opacity: 0.65;
+}
+
+.facts dd {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .readiness {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ring {
+    align-self: center;
+  }
+}
+
+.advice {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.big {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.big span {
+  margin-left: 6px;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+
+.line {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.next {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.caption {
+  margin: var(--space-2) 0 0;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.source {
+  margin: auto 0 0;
+  font-size: 0.7rem;
+  opacity: 0.6;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.barRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 90px;
+}
+
+.barSlot {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar {
   width: 100%;
-  height: calc(100vh - 140px);
-  min-height: 600px;
-  border: 0;
-  border-radius: 16px;
-  background: #000;
+  border-radius: 3px 3px 0 0;
+  background: #8fb0ff;
+}
+
+.bar.green { background: #7be07f; }
+.bar.amber { background: #ffc15e; }
+.bar.red { background: #ff7a7a; }
+.bar.none { background: rgba(255, 255, 255, 0.2); }
+.bar.gold { background: #f5d547; }
+.bar.teal { background: #3fd6c0; }
+.bar.tealDim { background: #2aa595; }
+
+.barAxis {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.65rem;
+  opacity: 0.65;
+}
+
+.progress {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #3fd6c0, #8fb0ff);
+}
+
+.phaseTick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
 }

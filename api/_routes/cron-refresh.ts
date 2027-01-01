@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { kickGarminSync } from "../_lib/garminDispatch.js";
 import { timingSafeEqual } from "node:crypto";
 import { refreshStravaHistoryCache } from "./strava-activities.js";
+import { clearRetiredKeys } from "../_lib/legacyCleanup.js";
 
 /**
  * Keeps the slow upstreams warm on a schedule.
@@ -53,6 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const results = await Promise.all([
+    timed("retired data", () => clearRetiredKeys()),
     timed("ride history", () => refreshStravaHistoryCache()),
     timed("public rides", async () => {
       const response = await fetch(`${origin}/api/strava-activities`);

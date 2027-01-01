@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSession, renewedSessionCookie } from "../_lib/session.js";
 import { kickGarminSync } from "../_lib/garminDispatch.js";
+import { clearRetiredKeys } from "../_lib/legacyCleanup.js";
 
 /**
  * Reports auth state, and keeps an in-use session alive while doing it.
@@ -26,6 +27,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (email && !agent) {
     const refreshed = renewedSessionCookie(req);
     if (refreshed) res.setHeader("Set-Cookie", refreshed);
+    // The owner's own sign-in (never an agent's read-only key) tidies away
+    // stored data nothing uses any more.
+    await clearRetiredKeys();
   }
 
   // The dashboard's open: start a Garmin sync if the last was a while ago, so

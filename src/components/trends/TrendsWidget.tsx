@@ -15,7 +15,7 @@ import { BURNED_ACTIVE_ONLY, sumEnergy, type EnergyKind, type EnergyTotals } fro
 import { relativeDayLabel } from "../../utils/relativeDate";
 import GoalProgress from "./GoalProgress";
 import ProgressPhotos from "./ProgressPhotos";
-import { PROGRESS_PHOTOS_ID, type DatedGoal, type Goals } from "./types";
+import { GOAL_METRIC_IDS, PROGRESS_PHOTOS_ID, type DatedGoal, type Goals } from "./types";
 import { ALL_ACTIVITY_ID, CALORIES_BALANCE_ID, MACRO_SPLIT_ID } from "../dashboard/types";
 import AllActivityCard from "../dashboard/AllActivityCard";
 import type { PerformancePoint } from "../../utils/performanceSeries";
@@ -60,6 +60,8 @@ interface TrendsWidgetProps {
   weightByDate: Map<string, number>;
   /** Apple Health weight readings in display units, for the goal chart. */
   weightSeries?: { date: string; value: number }[];
+  /** Ride distance added up from 1 January, for the year's distance goal. */
+  distanceSeries?: { date: string; value: number }[];
   weightUnit: string;
   bmiByDate: Map<string, number>;
   performanceSeries: PerformancePoint[];
@@ -149,6 +151,7 @@ export default function TrendsWidget({
   garminHistory,
   weightByDate,
   weightSeries = [],
+  distanceSeries = [],
   weightUnit,
   bmiByDate,
   performanceSeries,
@@ -195,10 +198,13 @@ export default function TrendsWidget({
   // date — both fall back to the bar.
   // From the goal's start date when it has one, so the chart, the pace line
   // and "since you started" all begin where the goal did.
-  const goalSeries =
-    isGoalProgress && isWeightMetricId(widget.metric)
+  const goalSeries = !isGoalProgress
+    ? []
+    : isWeightMetricId(widget.metric)
       ? weightSeries.filter((p) => !datedGoal?.startDate || p.date >= datedGoal.startDate)
-      : [];
+      : widget.metric === GOAL_METRIC_IDS.yearDistance
+        ? distanceSeries
+        : [];
   const needsCalendarRoom = isCalendar || isHealthCalendar;
   // Performance chart's multi-line plot + legend needs similarly generous
   // room to either calendar, so it reuses the same wider min/default sizing

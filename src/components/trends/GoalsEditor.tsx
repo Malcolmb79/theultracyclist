@@ -34,6 +34,8 @@ const FIELDS: {
     unit: "W",
     dateKey: "ftpTargetDate",
   },
+  // Runs 1 January to 31 December, so it needs no dates of its own.
+  { key: "yearDistanceKm", label: "Cycling distance — this year", unit: "km" },
   // One sleep target, per night. A weekly figure was offered alongside it and
   // was the wrong shape for the question: what is wanted is the nightly target
   // read over a week, not a separate weekly total to keep in step with it.
@@ -49,9 +51,9 @@ const FIELDS: {
   { key: "calorieGoalRestDay", label: "Calories - rest day", unit: "kcal" },
 ];
 
-// Only the weight goal has an imperial/metric split; the rest (h, g, kcal)
+// Weight and distance have an imperial/metric split; the rest (h, g, kcal)
 // have no equivalent and are always stored/shown as-is.
-const CONVERTIBLE_KEYS = new Set<keyof Goals>(["weightKg"]);
+const CONVERTIBLE_KEYS = new Set<keyof Goals>(["weightKg", "yearDistanceKm"]);
 
 export default function GoalsEditor({ goals, onSave }: GoalsEditorProps) {
   const { system } = useUnits();

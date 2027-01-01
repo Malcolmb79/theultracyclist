@@ -63,9 +63,11 @@ function overlaps(strava: Activity, garmin: GarminActivity): boolean {
   return Math.abs(a - b) <= OVERLAP_TOLERANCE_MS;
 }
 
-export async function fetchAllActivities(count = 60): Promise<MergedActivity[]> {
+/** `since` (YYYY-MM-DD) limits the list to that day onwards - for year-to-date totals. */
+export async function fetchAllActivities(count = 60, since?: string): Promise<MergedActivity[]> {
+  const after = since ? Math.floor(Date.parse(`${since}T00:00:00Z`) / 1000) - 3600 : undefined;
   const [strava, garmin, settings] = await Promise.all([
-    fetchStravaActivities(count).catch(() => [] as Activity[]),
+    fetchStravaActivities(count, after).catch(() => [] as Activity[]),
     fetchGarminActivities().catch(() => [] as GarminActivity[]),
     fetchCoachingSettings().catch(() => ({}) as { ftpWatts?: number }),
   ]);
@@ -130,9 +132,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const count = Math.min(Number(req.query.count) || 60, 200);
+  // With ?since= (a date) the list can be longer: a year of commutes runs to
+  // hundreds of rides, and the year's distance goal needs all of them.
+  const since = typeof req.query.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.since) ? req.query.since : undefined;
+  const count = Math.min(Number(req.query.count) || 60, since ? 1000 : 200);
   try {
-    const activities = await fetchAllActivities(count);
+    const all = await fetchAllActivities(count, since);
+    const activities = since ? all.filter((a) => a.date >= since) : all;
     res.setHeader("Cache-Control", "private, max-age=300");
     res.status(200).json({ activities });
   } catch (error) {

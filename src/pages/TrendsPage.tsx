@@ -117,6 +117,7 @@ function TrendsEditor() {
     if (metricId === GOAL_METRIC_IDS.weight) return data.datedGoals.weight;
     if (metricId === GOAL_METRIC_IDS.ftp) return data.datedGoals.ftp;
     if (metricId === GOAL_METRIC_IDS.sleepWeekly) return data.datedGoals.sleepWeekly;
+    if (metricId === GOAL_METRIC_IDS.yearDistance) return data.datedGoals.yearDistance;
     return undefined;
   };
 
@@ -262,6 +263,7 @@ function TrendsEditor() {
                 garminHistory={data.garminHistory}
                 weightByDate={data.weightByDate}
                 weightSeries={data.weightSeries}
+                distanceSeries={data.distanceSeries}
                 weightUnit={data.weightUnit}
                 bmiByDate={data.bmiByDate}
                 performanceSeries={data.performanceSeries}
@@ -305,6 +307,7 @@ function TrendsEditor() {
                 garminHistory={data.garminHistory}
                 weightByDate={data.weightByDate}
                 weightSeries={data.weightSeries}
+                distanceSeries={data.distanceSeries}
                 weightUnit={data.weightUnit}
                 bmiByDate={data.bmiByDate}
                 performanceSeries={data.performanceSeries}

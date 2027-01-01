@@ -85,6 +85,8 @@ export type Goals = {
   ftpTargetWatts?: number;
   /** When the FTP target is meant to be reached — ISO date. */
   ftpTargetDate?: string;
+  /** Cycling distance aimed for over the current calendar year, in km. */
+  yearDistanceKm?: number;
   proteinG?: number;
   fatG?: number;
   carbsG?: number;
@@ -106,6 +108,7 @@ export const GOAL_METRIC_IDS = {
   calories: "goal.calories",
   sleepWeekly: "goal.sleepWeekly",
   ftp: "goal.ftp",
+  yearDistance: "goal.yearDistance",
 } as const;
 
 /** The progress photo widget, which has no underlying metric series. */

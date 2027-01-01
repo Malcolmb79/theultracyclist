@@ -81,7 +81,9 @@ export type TrendsDataState =
       bmiByDate: Map<string, number>;
       performanceSeries: PerformancePoint[];
       /** Goals that have a deadline, for the progress views. */
-      datedGoals: Record<"weight" | "ftp" | "sleepWeekly", DatedGoal>;
+      datedGoals: Record<"weight" | "ftp" | "sleepWeekly" | "yearDistance", DatedGoal>;
+      /** Ride distance added up from 1 January, in the unit the user reads in. */
+      distanceSeries: { date: string; value: number }[];
       /**
        * Every Apple Health weight reading, in the unit the user reads in.
        *
@@ -113,8 +115,11 @@ export function useTrendsData(): TrendsDataState {
       fetch("/api/coaching-settings").then((r) => (r.ok ? r.json() : null)),
       fetch(plannedWorkoutsPath()).then((r) => (r.ok ? r.json() : null)),
       fetch("/api/trainingpeaks").then((r) => (r.ok ? r.json() : null)),
+      // Every activity since 1 January (Strava, plus Garmin sessions that
+      // never reached it), for the year's distance goal.
+      fetch(`/api/activities?since=${irelandDateStr(new Date()).slice(0, 4)}-01-01`).then((r) => (r.ok ? r.json() : null)),
     ])
-      .then(([strava, health, goalsBody, settingsBody, plannedBody, tpDirect]) => {
+      .then(([strava, health, goalsBody, settingsBody, plannedBody, tpDirect, yearBody]) => {
         if (cancelled) return;
 
         const goals: Goals = goalsBody?.goals ?? {};
@@ -530,6 +535,18 @@ export function useTrendsData(): TrendsDataState {
             getValue: () => (settingsBody?.settings?.ftpWatts as number | undefined) ?? null,
             getGoal: () => goals.ftpTargetWatts ?? null,
           },
+          {
+            // Ride km per day; the progress view adds them up over the year.
+            id: GOAL_METRIC_IDS.yearDistance,
+            source: "goal",
+            label: "Cycling distance vs year goal",
+            unit: "km",
+            aggregation: "sum",
+            isGoal: true,
+            goalDirection: "atLeast",
+            getValue: (date) => kmByDay.get(date) ?? null,
+            getGoal: () => (goals.yearDistanceKm != null ? goals.yearDistanceKm / 365 : null),
+          },
         );
 
         // Health Calendar: one calendar with Training/Readiness/Sleep/HRV/
@@ -638,6 +655,36 @@ export function useTrendsData(): TrendsDataState {
               }
             : undefined;
 
+        // The year's cycling distance: ride km added up day by day from
+        // 1 January, against a straight line to the goal on 31 December.
+        const todayIso = irelandDateStr(new Date());
+        const yearStart = `${todayIso.slice(0, 4)}-01-01`;
+        const yearEnd = `${todayIso.slice(0, 4)}-12-31`;
+        const kmByDay = new Map<string, number>();
+        for (const a of (yearBody?.activities as { sport: string; date: string; distanceKm: number | null }[] | undefined) ?? []) {
+          if (!/ride|cycling/i.test(a.sport) || !a.distanceKm || a.date < yearStart) continue;
+          kmByDay.set(a.date, (kmByDay.get(a.date) ?? 0) + a.distanceKm);
+        }
+        const distanceSeries: { date: string; value: number }[] = [{ date: yearStart, value: 0 }];
+        let runningKm = 0;
+        for (const date of [...kmByDay.keys()].sort()) {
+          runningKm += kmByDay.get(date)!;
+          distanceSeries.push({ date, value: Math.round(runningKm * 10) / 10 });
+        }
+        // A point for today, so the line reaches now even on a day off.
+        if (distanceSeries.at(-1)!.date < todayIso) distanceSeries.push({ date: todayIso, value: distanceSeries.at(-1)!.value });
+        const toDistance = (km: number) => convertValueUnit(km, "km", system);
+        const yearDistanceGoal: DatedGoal = {
+          label: "Cycling distance this year",
+          unit: toDistance(1).unit,
+          current: yearBody ? Math.round(toDistance(runningKm).value) : null,
+          target: goals.yearDistanceKm != null ? Math.round(toDistance(goals.yearDistanceKm).value) : null,
+          targetDate: yearEnd,
+          start: 0,
+          startDate: yearStart,
+          direction: "up",
+        };
+
         const datedGoals = {
           weight: {
             label: "Weight",
@@ -690,6 +737,7 @@ export function useTrendsData(): TrendsDataState {
             start: 0,
             direction: "up",
           },
+          yearDistance: yearDistanceGoal,
         } satisfies Record<string, DatedGoal>;
 
         setState({
@@ -706,6 +754,9 @@ export function useTrendsData(): TrendsDataState {
           bmiByDate,
           performanceSeries,
           datedGoals,
+          distanceSeries: yearBody
+            ? distanceSeries.map((p) => ({ date: p.date, value: Math.round(toDistance(p.value).value * 10) / 10 }))
+            : [],
           weightSeries: [...weightByDate.entries()]
             .sort(([a], [b]) => a.localeCompare(b))
             .map(([date, kg]) => ({ date, value: convertValueUnit(kg, "kg", system).value })),
@@ -729,10 +780,12 @@ export function useTrendsData(): TrendsDataState {
             // against a target reads as a real reading, and a failed fetch is
             // not a measurement.
             weightSeries: [],
+            distanceSeries: [],
             datedGoals: {
               weight: { label: "Weight", unit: "kg", current: null, target: null, start: null, direction: "down" },
               ftp: { label: "FTP", unit: "W", current: null, target: null, start: null, direction: "up" },
               sleepWeekly: { label: "Sleep this week", unit: "h", current: null, target: null, start: null, direction: "up" },
+              yearDistance: { label: "Cycling distance this year", unit: "km", current: null, target: null, start: 0, direction: "up" },
             },
           });
         }

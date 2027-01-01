@@ -227,14 +227,16 @@ export type Activity = {
   isRide: boolean;
 };
 
-export async function fetchStravaActivities(count = 60): Promise<Activity[]> {
+/** `after` (Unix seconds) limits the list to activities that started after it. */
+export async function fetchStravaActivities(count = 60, after?: number): Promise<Activity[]> {
   const accessToken = await getAccessToken();
   const authHeader = { Authorization: `Bearer ${accessToken}` };
 
   const collected: StravaActivity[] = [];
   let page = 1;
   while (collected.length < count) {
-    const res = await fetch(`${ACTIVITIES_URL}?per_page=${PER_PAGE}&page=${page}`, { headers: authHeader });
+    const since = after != null ? `&after=${after}` : "";
+    const res = await fetch(`${ACTIVITIES_URL}?per_page=${PER_PAGE}&page=${page}${since}`, { headers: authHeader });
     if (!res.ok) throw new Error(`Strava activities fetch failed: ${res.status}`);
     const activities = (await res.json()) as StravaActivity[];
     if (activities.length === 0) break;

@@ -17,6 +17,8 @@ export type Goals = {
   ftpTargetWatts?: number;
   /** When the FTP target is meant to be reached — ISO date. */
   ftpTargetDate?: string;
+  /** Cycling distance aimed for over the current calendar year, in km. */
+  yearDistanceKm?: number;
   proteinG?: number;
   fatG?: number;
   carbsG?: number;

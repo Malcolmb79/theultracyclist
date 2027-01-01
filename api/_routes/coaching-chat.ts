@@ -69,6 +69,7 @@ export type GoalTargets = {
   weightKg?: number;
   weightTargetDate?: string;
   weightStartDate?: string;
+  yearDistanceKm?: number;
   sleepHours?: number;
   ftpTargetWatts?: number;
   ftpTargetDate?: string;
@@ -675,6 +676,7 @@ function buildSystemPrompt(
 
   const g = context.goals ?? {};
   const goalLines: string[] = [];
+  if (g.yearDistanceKm != null) goalLines.push(`Cycling distance goal this year: ${g.yearDistanceKm} km`);
   if (g.weightKg != null)
     goalLines.push(
       `Weight target: ${g.weightKg}kg${g.weightStartDate ? `, goal started ${g.weightStartDate}` : ""}${g.weightTargetDate ? ` by ${g.weightTargetDate}` : ""}`,
